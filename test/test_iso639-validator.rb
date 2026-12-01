@@ -1,151 +1,134 @@
-require 'rubygems'
+# frozen_string_literal: true
+
 require "minitest/autorun"
-require 'active_record'
-require 'active_model'
-require 'iso639/validator'
+require "iso639/validator"
 
 module Iso639
   module Validator
-
-    #
-    # Helper class to test Code
-    #
     class TestCode
       include ActiveModel::Validations
       include Iso639::Validator
+
       attr_accessor :code
-      
-      validates :code, iso639Code: true 
-      
-      def initialize(attrs = {})
-          attrs.each_pair { |k,v| send("#{k}=", v) }
-        end
+
+      validates :code, iso639Code: true
+
+      def initialize(code = nil)
+        @code = code
+      end
     end
-    
-    # this class is to test a code with other conditions, for docummentation.
-    #
-    class TestCode3
+
+    class TestOptionalAlpha3Code
       include ActiveModel::Validations
       include Iso639::Validator
+
       attr_accessor :code
-    
-      # validate alfa-3 codes like 'esp', 'eng' only if present.
-      validates :code, iso639Code: true, length: { is: 3 }, if: "code.present?" 
-      
-      def initialize(attrs = {})
-          attrs.each_pair { |k,v| send("#{k}=", v) }
-        end
+
+      validates :code,
+                iso639Code: true,
+                length: { is: 3 },
+                if: -> { code.present? }
+
+      def initialize(code = nil)
+        @code = code
+      end
     end
-    
-    #
-    # Helper class to test French Name
-    #
-    class TestFrench
+
+    class TestFrenchName
       include ActiveModel::Validations
       include Iso639::Validator
-      attr_accessor :french
-      
-      validates :french, iso639FrenchName: true 
-      
-      def initialize(attrs = {})
-          attrs.each_pair { |k,v| send("#{k}=", v) }
-        end
+
+      attr_accessor :name
+
+      validates :name, iso639FrenchName: true
+
+      def initialize(name = nil)
+        @name = name
+      end
     end
-    
-    #
-    # Helper class to test English Name
-    #
-    class TestEnglish
+
+    class TestEnglishName
       include ActiveModel::Validations
       include Iso639::Validator
-      attr_accessor :english
-      
-      validates :english, iso639EnglishName: true 
-      
-      def initialize(attrs = {})
-          attrs.each_pair { |k,v| send("#{k}=", v) }
+
+      attr_accessor :name
+
+      validates :name, iso639EnglishName: true
+
+      def initialize(name = nil)
+        @name = name
       end
     end
-    
-    #
-    # Tests
-    #
-    class Iso639ValidatorTests < Minitest::Test #Test::Unit::TestCase
-      
-      # Code Tests
-      def test_a_valid_code
-        t = TestCode.new(code:'es')   
-        assert t.valid?
-        #puts t.valid?
-        #t.errors.each do |f| puts f end      
-        t1 = TestCode.new(code:'en')   
-        assert t1.valid?
-        #puts t.valid?
-        #t.errors.each do |f| puts f end      
+
+    class TestCodeWithCustomMessage
+      include ActiveModel::Validations
+      include Iso639::Validator
+
+      attr_accessor :code
+
+      validates :code, iso639Code: { message: "is not an ISO 639 code" }
+
+      def initialize(code = nil)
+        @code = code
       end
-  
-      def test_an_empty_code
-        t = TestCode.new()
-        assert (not t.valid?)
-      end
-      
-      def test_a_non_existing_code 
-        t = TestCode.new(code:'zz')
-        assert (not t.valid?)
-      end
-      
-      def test_a_name_with_find_by_code
-        t = TestCode.new(code:'espagnol');
-        assert (not t.valid?)
-        t.code = 'Spanish'
-        assert (not t.valid?)
-      end
-      
-      
-      def test_an_empty_code_conditional_presence
-        t = TestCode3.new()
-        assert t.valid? #it's ok is empty
-      end
-      
-      def test_a_code2_requiring_length3_presence
-        t = TestCode3.new()
-        assert t.valid? #it's ok, is empty
-        t.code='es'
-        assert (not t.valid?) 
-      end
-      
-      def test_a_code3_requiring_length3_presence
-        t = TestCode3.new(code:'spa')
-        assert t.valid? #it's ok is empty
-      end
-      
-      
-      # French tests 
-      def test_valid_french_name
-        t = TestFrench.new(french:'français')
-        assert t.valid?
-      end
-      
-      def test_invalid_french_name
-        t = TestFrench.new(french:'Español')
-        assert (not t.valid?)
-      end
-      
-      # English 
-      def test_valid_english_name
-        t = TestEnglish.new(english:'Russian')
-        assert t.valid?
-      end
-      
-      def test_invalid_english_name
-        t = TestEnglish.new(english:'Español')
-        assert (not t.valid?)
-      end
-      
     end
 
-  end #validator module
-end #iso
+    class Iso639ValidatorTest < Minitest::Test
+      def test_accepts_alpha2_codes
+        assert_predicate TestCode.new("es"), :valid?
+        assert_predicate TestCode.new("en"), :valid?
+      end
 
+      def test_accepts_alpha3_codes
+        assert_predicate TestCode.new("spa"), :valid?
+        assert_predicate TestCode.new("eng"), :valid?
+      end
 
-  
+      def test_rejects_missing_and_unknown_codes
+        missing = TestCode.new
+        unknown = TestCode.new("zz")
+
+        refute_predicate missing, :valid?
+        refute_predicate unknown, :valid?
+        assert_equal ["is invalid"], missing.errors[:code]
+        assert_equal ["is invalid"], unknown.errors[:code]
+      end
+
+      def test_code_validation_is_case_sensitive
+        refute_predicate TestCode.new("ES"), :valid?
+        refute_predicate TestCode.new("ENG"), :valid?
+      end
+
+      def test_code_validator_does_not_accept_language_names
+        refute_predicate TestCode.new("Spanish"), :valid?
+        refute_predicate TestCode.new("espagnol"), :valid?
+      end
+
+      def test_optional_alpha3_code
+        assert_predicate TestOptionalAlpha3Code.new, :valid?
+        refute_predicate TestOptionalAlpha3Code.new("es"), :valid?
+        assert_predicate TestOptionalAlpha3Code.new("spa"), :valid?
+      end
+
+      def test_french_name_validation
+        assert_predicate TestFrenchName.new("français"), :valid?
+        refute_predicate TestFrenchName.new("Español"), :valid?
+        refute_predicate TestFrenchName.new, :valid?
+      end
+
+      def test_english_name_validation
+        assert_predicate TestEnglishName.new("Russian"), :valid?
+        refute_predicate TestEnglishName.new("russian"), :valid?
+        refute_predicate TestEnglishName.new("Español"), :valid?
+        refute_predicate TestEnglishName.new, :valid?
+      end
+
+      def test_custom_error_message
+        record = TestCodeWithCustomMessage.new("zz")
+
+        refute_predicate record, :valid?
+        assert_equal ["is not an ISO 639 code"], record.errors[:code]
+      end
+    end
+  end
+end

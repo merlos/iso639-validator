@@ -46,6 +46,14 @@ English and French names shall be exactly the same string as in the specificatio
 
 The validator launches an :invalid, message by default.
 
+## Releasing
+
+Releases are published to RubyGems.org through GitHub Actions trusted publishing.
+
+To publish, update `Iso639::Validator::VERSION`, merge the change, and push a
+matching tag such as `v0.1.0`. The release workflow runs the test suite before
+publishing the gem with a short-lived OIDC credential.
+
 
 ## Contributing
 
