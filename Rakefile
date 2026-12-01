@@ -1,12 +1,13 @@
-require "bundler/gem_tasks"
+# frozen_string_literal: true
 
-# test ---
-require 'rake/testtask'
+require "bundler/gem_tasks"
+require "rake/testtask"
 
 Rake::TestTask.new do |t|
-  t.libs << 'test'
- end
-  
+  t.libs << "lib"
+  t.libs << "test"
+  t.pattern = "test/**/test_*.rb"
+end
+
 desc "Run tests"
-task :default => :test
-# ----  
+task default: :test
