@@ -48,17 +48,7 @@ The validator launches an :invalid, message by default.
 
 ## Releasing
 
-Releases are published to RubyGems.org through GitHub Actions trusted
-publishing. No long-lived RubyGems API key is required.
-
-Before the first automated release:
-
-1. Create a GitHub environment named `release`.
-2. Add a trusted publisher for `iso639-validator` on RubyGems.org with:
-   * Repository owner: `merlos`
-   * Repository name: `iso639-validator`
-   * Workflow filename: `release.yml`
-   * Environment: `release`
+Releases are published to RubyGems.org through GitHub Actions trusted publishing.
 
 To publish, update `Iso639::Validator::VERSION`, merge the change, and push a
 matching tag such as `v0.1.0`. The release workflow runs the test suite before
