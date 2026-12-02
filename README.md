@@ -1,9 +1,7 @@
 # Iso639::Validator
 A Rails gem that provides the ISO 639-2 and ISO 639-1 data validations. 
 
-The data comes from the LOC ISO 639-2 UTF-8 (http://www.loc.gov/standards/iso639-2/ascii_8bits.html) data set which provided by the gem 'iso-639' created by William Melody.
-
-Please note that this gem is in an early stage of development and testing.
+The ISO dataset is provided by the gem ['iso-639'](https://github.com/xwmx/iso-639) created by **William Melody**.
 
 ## Installation
 
