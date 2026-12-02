@@ -65,4 +65,4 @@ Contributions and bug fixings are really appreciated
 
 ## License
 
-Copyright (c) 2014 Juan M. Merlos under MIT License
+Copyright (c) 2014-2026 Juan M. Merlos under MIT License
